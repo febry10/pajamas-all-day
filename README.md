@@ -22,8 +22,10 @@ which helps the byte-size tie-break.
 ## How it works
 
 `main.py` (pure Python standard library) validates the line — non-empty,
-single line, at most 200 characters, valid UTF-8 — then writes it to
-`$MAKEFUN_OUTPUT_DIR/entry.txt` (default `/output/entry.txt`).
+single line, no leading/trailing whitespace, at most 200 characters,
+valid UTF-8 — then writes it to `$MAKEFUN_OUTPUT_DIR/entry.txt` (default
+`/output/entry.txt`) and verifies the file on disk byte-for-byte against
+the validated line before exiting successfully.
 
 Run it:
 

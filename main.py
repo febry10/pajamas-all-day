@@ -21,6 +21,9 @@ no "I work from home" or "they're comfortable" cliche. At 73 characters
 it is also short, which helps the byte-size tie-break.
 
 Pure standard library. No network, no file reads outside this repo.
+Validation also rejects leading/trailing whitespace -- wasted bytes
+hurt the byte-size tie-break -- and the written file is verified
+byte-for-byte against the validated line after the write.
 """
 
 import os
@@ -35,6 +38,8 @@ def validate(line: str) -> None:
     """Raise ValueError unless *line* satisfies the competition gate."""
     if not line or not line.strip():
         raise ValueError("entry must not be empty")
+    if line != line.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be exactly one line")
     if len(line) > MAX_CHARS:
@@ -57,6 +62,14 @@ def main() -> int:
     path = os.path.join(output_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(EXCUSE + "\n")
+    # Round-trip check: the file on disk must be byte-for-byte the
+    # validated line plus one newline, nothing more, nothing less.
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != (EXCUSE + "\n").encode("utf-8"):
+        print("error: entry.txt does not match the validated line",
+              file=sys.stderr)
+        return 1
     return 0
 
 
